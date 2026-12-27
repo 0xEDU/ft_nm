@@ -1,0 +1,39 @@
+NAME = ft_nm
+PATH_SRC = sources
+PATH_OBJ = objects
+
+SRC = main.c
+OBJ = $(SRC:%.c=$(PATH_OBJ)/%.o)
+
+CPPFLAGS = -Iincludes
+CFLAGS = -Wall -Wextra -Werror -std=c23
+
+all: $(NAME)
+
+$(NAME): $(OBJ)
+	$(CC) $(LDFLAGS) $(OBJ) $(LDLIBS) -o $@
+
+$(PATH_OBJ)/%.o: $(PATH_SRC)/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+clean:
+	$(RM) -r $(PATH_OBJ)
+
+fclean: clean
+	$(RM) $(NAME)
+
+re: fclean
+	$(MAKE) all
+
+format:
+	find $(PATH_SRC) $(wildcard includes) -type f \( -name '*.c' -o -name '*.h' \) \
+		-exec clang-format -i {} +
+
+lint:
+	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
+		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
+
+.PHONY: all clean fclean re format lint
+
+-include $(OBJ:.o=.d)
