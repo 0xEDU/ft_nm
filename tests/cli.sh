@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-source ./compare.sh
+source ./tests/compare.sh
 
 compare() {
     local label
