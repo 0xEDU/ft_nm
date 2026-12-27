@@ -28,6 +28,7 @@
 # C Guidelines
 
 - Use C23 and prefer standard library facilities.
+- Prefer postfix increment (`index++`) when the expression's value is unused.
 - Prefer explicit ownership and lifetime semantics.
 - Use const wherever appropriate.
 - Prefer functions over function-like macros.
