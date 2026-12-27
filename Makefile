@@ -40,7 +40,7 @@ test-cli: $(NAME)
 	./tests/cli.sh
 
 test-symbols: $(NAME)
-	./compare.sh
+	./tests/symbols.sh
 
 .PHONY: all clean fclean re format lint test test-cli test-symbols
 

@@ -1,24 +1,8 @@
 #!/usr/bin/env bash
 set -eu
-export LC_ALL=C
-
-tmp=$(mktemp -d)
-tmp=$(realpath "$tmp")
-trap 'rm -rf -- "$tmp"' EXIT
-candidate=${FT_NM:-./ft_nm}
-if [[ $candidate == */* && $candidate != /* ]]; then
-    candidate="$PWD/$candidate"
-fi
-failed=0
-
-cyan=$'\e[1;36m'
-green=$'\e[1;32m'
-red=$'\e[1;31m'
-yellow=$'\e[1;33m'
-reset=$'\e[0m'
+source ./compare.sh
 
 compare() {
-    local expected=0 actual=0 mismatch=0 stream
     local label
     if (( $# )); then
         label="nm $*"
@@ -29,35 +13,15 @@ compare() {
     fi
     printf '%s%-48s%s  ' "$cyan" "$label" "$reset"
 
-    nm "$@" >nm.stdout 2>nm.stderr || expected=$?
-    "$candidate" "$@" >ft_nm.stdout 2>ft_nm.stderr || actual=$?
-
+    capture_outputs "$@"
     sed -i 's/^ft_nm: /nm: /' ft_nm.stderr
     sed -Ei '/^([[:xdigit:]]{8}|[[:xdigit:]]{16}| {8}| {16}) [[:alpha:]?] /d' \
         nm.stdout ft_nm.stdout
 
-    for stream in stdout stderr; do
-        diff -u --color=always --label "nm.$stream" --label "ft_nm.$stream" \
-            "nm.$stream" "ft_nm.$stream" || mismatch=1
-    done
-    if [[ $actual != "$expected" ]]; then
-        echo "Exit status: nm=$expected ft_nm=$actual" >&2
-        mismatch=1
-    fi
-
-    if (( mismatch )); then
-        printf '\n%sFAIL%s\n' "$red" "$reset"
-        failed=1
-    else
-        printf '%sPASS%s\n' "$green" "$reset"
-    fi
+    compare_outputs
 }
 
-for bits in 32 64; do
-    cc -m"$bits" -O0 -fno-pic -fno-pie -c tests/basic_symbols.c -o "$tmp/basic_symbols$bits.o"
-done
-
-cd "$tmp"
+prepare_fixtures
 compare
 cp basic_symbols64.o a.out
 compare
