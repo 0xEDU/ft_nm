@@ -22,6 +22,17 @@ static void test_ranges(void)
 	assert(!valid_range(&empty, 0, 1, 1));
 }
 
+static void test_load_failure(void)
+{
+	t_input input;
+
+	assert(load_input(".", &input) == EISDIR);
+	assert(!input.data && input.size == 0);
+	assert(load_input(__FILE__, &input) == 0);
+	assert(input.data && input.size > 0);
+	release_input(&input);
+}
+
 static void test_load(const char *path, size_t size)
 {
 	unsigned char bytes[8193];
@@ -34,8 +45,6 @@ static void test_load(const char *path, size_t size)
 	assert(fclose(file) == 0);
 
 	t_input input;
-	assert(load_input(".", &input) == EISDIR);
-	assert(!input.data && input.size == 0);
 	assert(load_input(path, &input) == 0);
 	assert(input.size == size);
 	if (size)
@@ -50,7 +59,9 @@ static void test_load(const char *path, size_t size)
 int main(void)
 {
 	const char *path = "objects/test-input.bin";
+
 	test_ranges();
+	test_load_failure();
 	test_load(path, 0);
 	test_load(path, 1);
 	test_load(path, 8193);
