@@ -1,3 +1,4 @@
+import atexit
 import os
 from shutil import copyfile, rmtree
 from subprocess import run
@@ -23,24 +24,23 @@ def compare(*args):
 
 workdir = "tests/.cli"
 os.mkdir(workdir)
-try:
-    valid = f"{workdir}/valid.o"
-    run(["cc", "-c", "tests/basic_symbols.c", "-o", valid], check=True)
+atexit.register(rmtree, workdir)
 
-    compare()
-    copyfile(valid, f"{workdir}/a.out")
-    compare()
-    compare("missing")
-    compare("missing", "another_missing")
-    compare(".")
-    compare("valid.o")
-    compare("missing", "valid.o")
-    compare("valid.o", "a.out")
-    compare("valid.o", "missing", "a.out")
+valid = f"{workdir}/valid.o"
+run(["cc", "-c", "tests/basic_symbols.c", "-o", valid], check=True)
 
-    unreadable = copyfile(valid, f"{workdir}/unreadable")
-    os.chmod(unreadable, 0)
-    if not os.access(unreadable, os.R_OK):
-        compare("unreadable")
-finally:
-    rmtree(workdir)
+compare()
+copyfile(valid, f"{workdir}/a.out")
+compare()
+compare("missing")
+compare("missing", "another_missing")
+compare(".")
+compare("valid.o")
+compare("missing", "valid.o")
+compare("valid.o", "a.out")
+compare("valid.o", "missing", "a.out")
+
+unreadable = copyfile(valid, f"{workdir}/unreadable")
+os.chmod(unreadable, 0)
+if not os.access(unreadable, os.R_OK):
+    compare("unreadable")
