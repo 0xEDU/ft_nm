@@ -37,10 +37,10 @@ lint:
 test: test-cli test-symbols
 
 test-cli: $(NAME)
-	./tests/cli.sh
+	./tests/compare_cli.sh
 
 test-symbols: $(NAME)
-	./tests/symbols.sh
+	./tests/compare_symbols.sh
 
 .PHONY: all clean fclean re format lint test test-cli test-symbols
 
