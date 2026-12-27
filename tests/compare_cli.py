@@ -1,5 +1,6 @@
 import atexit
 import os
+from pathlib import Path
 from shutil import copyfile, rmtree
 from subprocess import run
 
@@ -44,3 +45,12 @@ unreadable = copyfile(valid, f"{workdir}/unreadable")
 os.chmod(unreadable, 0)
 if not os.access(unreadable, os.R_OK):
     compare("unreadable")
+
+Path(workdir, "empty").touch()
+
+compare("empty")
+compare("empty", "valid.o")
+compare("valid.o", "empty", "a.out")
+compare("empty", "empty")
+compare(".", "valid.o")
+compare("missing", "empty", "valid.o")

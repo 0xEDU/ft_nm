@@ -12,30 +12,22 @@ static void report_error(const char *path, int error)
 
 static int process_file(const char *path, bool show_heading)
 {
-	FILE *file = fopen(path, "rb");
-	if (!file)
-	{
-		report_error(path, errno);
-		return 1;
-	}
-
-	int error = 0;
-	if (fgetc(file) == EOF && ferror(file))
-		error = errno;
-	if (fclose(file) == EOF && !error)
-		error = errno;
+	t_input input;
+	const int error = load_input(path, &input);
 	if (error)
 	{
 		report_error(path, error);
 		return 1;
 	}
 
-	if (show_heading && printf("\n%s:\n", path) < 0)
+	int status = input.size == 0;
+	if (input.size && show_heading && printf("\n%s:\n", path) < 0)
 	{
 		report_error(path, errno);
-		return 1;
+		status = 1;
 	}
-	return 0;
+	release_input(&input);
+	return status;
 }
 
 int run_cli(int argc, char *argv[])
