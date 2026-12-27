@@ -6,7 +6,7 @@ SRC = main.c
 OBJ = $(SRC:%.c=$(PATH_OBJ)/%.o)
 
 CPPFLAGS = -Iincludes
-CFLAGS = -Wall -Wextra -Werror -std=c17
+CFLAGS = -Wall -Wextra -Werror -std=c23
 
 all: $(NAME)
 
