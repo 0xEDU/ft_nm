@@ -26,6 +26,14 @@ fclean: clean
 re: fclean
 	$(MAKE) all
 
-.PHONY: all clean fclean re
+format:
+	find $(PATH_SRC) $(wildcard includes) -type f \( -name '*.c' -o -name '*.h' \) \
+		-exec clang-format -i {} +
+
+lint:
+	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
+		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
+
+.PHONY: all clean fclean re format lint
 
 -include $(OBJ:.o=.d)
