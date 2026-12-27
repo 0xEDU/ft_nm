@@ -3,11 +3,23 @@
 static void report_error(const char *path, int error)
 {
 	if (error == ENOENT)
-		fprintf(stderr, "ft_nm: '%s': No such file\n", path);
+	{
+		fputs("ft_nm: '", stderr);
+		fputs(path, stderr);
+		fputs("': No such file\n", stderr);
+	}
 	else if (error == EISDIR)
-		fprintf(stderr, "ft_nm: Warning: '%s' is a directory\n", path);
+	{
+		fputs("ft_nm: Warning: '", stderr);
+		fputs(path, stderr);
+		fputs("' is a directory\n", stderr);
+	}
 	else
-		fprintf(stderr, "ft_nm: %s: %s\n", path, strerror(error));
+	{
+		fputs("ft_nm: ", stderr);
+		errno = error;
+		perror(path);
+	}
 }
 
 static int process_file(const char *path, bool show_heading)
