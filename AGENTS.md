@@ -19,7 +19,9 @@
 - Keep implementation details private using static linkage.
 - Expose only necessary declarations through headers.
 - Prefer idiomatic language constructs.
-- Prefer simplicity over speculative extensibility.
+- Choose the simplest correct implementation that satisfies the assignment.
+- Design for the supported platforms and input types. Avoid speculative portability and extensibility.
+- Be rigorous when validating untrusted input and pragmatic when handling everything else.
 - Minimize dependencies.
 - Never replicate an existing anti-pattern for consistency.
 - Keep changes scoped to the requested task.
@@ -37,8 +39,11 @@
 - Prefer functions over function-like macros.
 - Avoid mutable global state.
 - Avoid unnecessary heap allocations.
+- When the required size is known, allocate exactly that amount.
+- Avoid unnecessary intermediate buffers and memory copies.
 - Use appropriate types for sizes, offsets and fixed-width integers.
 - Check operations that may fail or overflow.
+- Rely on documented library and platform guarantees. Skip checks for conditions those guarantees rule out.
 - Ensure resources are released on every execution path.
 - Avoid undefined behavior.
 
@@ -63,9 +68,13 @@ make
 
 
 - Review formatting changes and avoid unrelated modifications.
+- Evaluate lint warnings on their merits. Keep idiomatic code when a warning does not apply and explain any change to lint rules.
 - Verify that a subsequent build does not relink unnecessarily.
+- Use Valgrind to check memory safety and review allocation patterns when changing memory management.
 - Test new behavior against the system nm where applicable.
 - Test relevant edge cases and malformed inputs.
+- Test each behavior independently. Avoid repeating unrelated assertions across cases.
+- Remove tests that only exercise obsolete implementation details. Preserve coverage of required behavior and past bugs.
 - Add regression tests for fixed bugs.
 - Report any verification that could not be performed.
 
@@ -73,4 +82,5 @@ make
 
 - Prefer descriptive names over abbreviations.
 - Favor straightforward control flow.
+- Keep abstractions only when they improve readability or correctness. Remove them when a direct solution is clearer.
 - Do not add comments to source code or scripts.
