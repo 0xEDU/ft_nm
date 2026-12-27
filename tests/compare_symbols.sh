@@ -6,52 +6,40 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 candidate=${FT_NM:-./ft_nm}
 failed=0
-
-cyan=$'\e[1;36m'
-green=$'\e[1;32m'
-red=$'\e[1;31m'
-reset=$'\e[0m'
+expected="$tmp/expected"
+actual="$tmp/actual"
+mkdir "$expected" "$actual"
 
 for bits in 32 64; do
     object="$tmp/basic_symbols$bits.o"
     cc -m"$bits" -O0 -fno-pic -fno-pie -c tests/basic_symbols.c -o "$object"
+    format=$(file -b "$object")
+    printf '\e[1;36m%s-bit\e[0m  %s\n' "$bits" "$format"
     machine="Intel (i386|80386)"
     if [[ $bits == 64 ]]; then
         machine="x86-64"
     fi
-    format=$(file -b "$object")
-    printf '%s%s-bit%s  %s\n\n' "$cyan" "$bits" "$reset" "$format"
     pattern="^ELF $bits-bit LSB relocatable, $machine,.*not stripped"
     if [[ ! $format =~ $pattern ]]; then
         echo "Unexpected object format for -m$bits" >&2
         exit 1
     fi
 
-    expected=0
-    actual=0
-    nm "$object" >"$tmp/nm.stdout" 2>"$tmp/nm.stderr" || expected=$?
-    if (( expected != 0 )) || [[ ! -s $tmp/nm.stdout ]]; then
+    if ! nm "$object" >"$expected/stdout" 2>"$expected/stderr" || [[ ! -s $expected/stdout ]]; then
         echo "No usable reference from nm for -m$bits" >&2
-        cat "$tmp/nm.stderr" >&2
+        cat "$expected/stderr" >&2
         exit 1
     fi
-    "$candidate" "$object" >"$tmp/ft_nm.stdout" 2>"$tmp/ft_nm.stderr" || actual=$?
+    echo 0 >"$expected/status"
+    status=0
+    "$candidate" "$object" >"$actual/stdout" 2>"$actual/stderr" || status=$?
+    echo "$status" >"$actual/status"
 
-    mismatch=0
-    for stream in stdout stderr; do
-        diff -u --color=always --label "nm.$stream" --label "ft_nm.$stream" \
-            "$tmp/nm.$stream" "$tmp/ft_nm.$stream" || mismatch=1
-    done
-    if [[ $actual != "$expected" ]]; then
-        echo "Exit status: nm=$expected ft_nm=$actual" >&2
-        mismatch=1
-    fi
-
-    if (( mismatch )); then
-        printf '\n%sFAIL%s\n' "$red" "$reset"
-        failed=1
+    if diff -ru --color=always "$expected" "$actual"; then
+        printf '\e[1;32mPASS\e[0m\n'
     else
-        printf '%sPASS%s\n' "$green" "$reset"
+        printf '\e[1;31mFAIL\e[0m\n'
+        failed=1
     fi
 done
 
