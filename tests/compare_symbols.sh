@@ -20,7 +20,7 @@ for bits in 32 64; do
         machine="x86-64"
     fi
     format=$(file -b "$object")
-    printf '\n%s%s-bit%s  %s\n\n' "$cyan" "$bits" "$reset" "$format"
+    printf '%s%s-bit%s  %s\n\n' "$cyan" "$bits" "$reset" "$format"
     pattern="^ELF $bits-bit LSB relocatable, $machine,.*not stripped"
     if [[ ! $format =~ $pattern ]]; then
         echo "Unexpected object format for -m$bits" >&2
