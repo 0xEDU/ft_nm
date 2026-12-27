@@ -34,9 +34,14 @@ lint:
 	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
 		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
 
-test: $(NAME)
+test: test-cli test-symbols
+
+test-cli: $(NAME)
+	./tests/cli.sh
+
+test-symbols: $(NAME)
 	./compare.sh
 
-.PHONY: all clean fclean re format lint test
+.PHONY: all clean fclean re format lint test test-cli test-symbols
 
 -include $(OBJ:.o=.d)
