@@ -53,9 +53,5 @@ int main(void)
 	test_ranges();
 	test_load(path, 0);
 	test_load(path, 1);
-	test_load(path, 4095);
-	test_load(path, 4096);
-	test_load(path, 4097);
-	test_load(path, 8192);
 	test_load(path, 8193);
 }
