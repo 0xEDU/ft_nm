@@ -31,6 +31,7 @@ format:
 		-exec clang-format -i {} +
 
 lint:
+	awk -f tools/postfix.awk $(addprefix $(PATH_SRC)/,$(SRC)) $(wildcard includes/*.h)
 	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
 		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
 

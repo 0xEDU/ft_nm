@@ -46,10 +46,10 @@ int run_cli(int argc, char *argv[])
 
 	const bool show_heading = argc > 2;
 	int failures = 0;
-	for (int index = 1; index < argc; ++index)
+	for (int index = 1; index < argc; index++)
 	{
 		if (!process_file(argv[index], show_heading))
-			++failures;
+			failures++;
 	}
 	return failures;
 }
