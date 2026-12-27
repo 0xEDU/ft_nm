@@ -7,15 +7,10 @@ trap 'rm -rf -- "$tmp"' EXIT
 candidate=${FT_NM:-./ft_nm}
 failed=0
 
-cyan='' green='' red='' reset=''
-color=never
-if [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-} != dumb ]]; then
-    cyan=$'\e[1;36m'
-    green=$'\e[1;32m'
-    red=$'\e[1;31m'
-    reset=$'\e[0m'
-    color=always
-fi
+cyan=$'\e[1;36m'
+green=$'\e[1;32m'
+red=$'\e[1;31m'
+reset=$'\e[0m'
 
 for bits in 32 64; do
     object="$tmp/basic_symbols$bits.o"
@@ -44,7 +39,7 @@ for bits in 32 64; do
 
     mismatch=0
     for stream in stdout stderr; do
-        diff -u --color="$color" --label "nm.$stream" --label "ft_nm.$stream" \
+        diff -u --color=always --label "nm.$stream" --label "ft_nm.$stream" \
             "$tmp/nm.$stream" "$tmp/ft_nm.$stream" || mismatch=1
     done
     if [[ $actual != "$expected" ]]; then
