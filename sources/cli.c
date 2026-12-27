@@ -19,7 +19,6 @@ static int process_file(const char *path, bool show_heading)
 		return 1;
 	}
 
-	// Linux allows opening a directory, but reading it fails.
 	int error = 0;
 	if (fgetc(file) == EOF && ferror(file))
 		error = errno;

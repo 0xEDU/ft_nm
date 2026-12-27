@@ -70,5 +70,4 @@ make
 
 - Prefer descriptive names over abbreviations.
 - Favor straightforward control flow.
-- Document non-obvious decisions, assumptions and invariants.
-- Avoid comments that merely restate the implementation.
+- Do not add comments to source code or scripts.

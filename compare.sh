@@ -31,7 +31,6 @@ compare() {
 
     sed -i 's/^ft_nm: /nm: /' "$tmp/ft_nm.stderr"
     if [[ $mode == cli ]]; then
-        # Ignore symbol rows, preserving headings and blank lines.
         sed -Ei '/^([[:xdigit:]]{8}|[[:xdigit:]]{16}| {8}| {16}) [[:alpha:]?] /d' \
             "$tmp/nm.stdout" "$tmp/ft_nm.stdout"
     fi
