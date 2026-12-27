@@ -20,8 +20,6 @@
 - Expose only necessary declarations through headers.
 - Prefer idiomatic language constructs.
 - Prefer simplicity over speculative extensibility.
-- Separate concerns by giving each module one coherent responsibility and a minimal interface.
-- Introduce submodules only when they represent meaningful separation of responsibilities.
 - Minimize dependencies.
 - Never replicate an existing anti-pattern for consistency.
 - Keep changes scoped to the requested task.
