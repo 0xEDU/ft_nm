@@ -19,38 +19,31 @@ void release_input(t_input *input)
 
 static int read_input(FILE *file, t_input *input)
 {
-	for (;;)
+	errno = 0;
+	if (fgetc(file) == EOF)
 	{
-		errno = 0;
-		const int first = fgetc(file);
-		if (first == EOF)
-		{
-			const int error = errno;
-			if (ferror(file))
-				return error ? error : EIO;
-			return 0;
-		}
-		if (input->size == SIZE_MAX)
-			return EOVERFLOW;
-		size_t capacity = 4096;
-		if (input->size)
-			capacity = input->size > SIZE_MAX / 2 ? SIZE_MAX : input->size * 2;
-		unsigned char *data = realloc(input->data, capacity);
-		if (!data)
-			return ENOMEM;
-		input->data = data;
-		data[input->size++] = (unsigned char)first;
-
-		const size_t available = capacity - input->size;
-		errno = 0;
-		const size_t count = fread(data + input->size, 1, available, file);
 		const int error = errno;
-		if (ferror(file))
-			return error ? error : EIO;
-		input->size += count;
-		if (count < available)
-			return feof(file) ? 0 : EIO;
+		return feof(file) ? 0 : (error ? error : EIO);
 	}
+	if (fseek(file, 0, SEEK_END) != 0)
+		return errno ? errno : EIO;
+	const long length = ftell(file);
+	if (length < 0 || fseek(file, 0, SEEK_SET) != 0)
+		return errno ? errno : EIO;
+	if (length == 0)
+		return 0;
+	if ((uintmax_t)length > SIZE_MAX)
+		return EOVERFLOW;
+
+	const size_t size = (size_t)length;
+	input->data = malloc(size);
+	if (!input->data)
+		return ENOMEM;
+	errno = 0;
+	if (fread(input->data, 1, size, file) != size)
+		return errno ? errno : EIO;
+	input->size = size;
+	return 0;
 }
 
 int load_input(const char *path, t_input *input)
