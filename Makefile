@@ -2,7 +2,7 @@ NAME = ft_nm
 PATH_SRC = sources
 PATH_OBJ = objects
 
-SRC = main.c
+SRC = main.c cli.c
 OBJ = $(SRC:%.c=$(PATH_OBJ)/%.o)
 
 CPPFLAGS = -Iincludes
@@ -34,9 +34,14 @@ lint:
 	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
 		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
 
-test: $(NAME)
-	./compare.sh
+test: test-cli test-symbols
 
-.PHONY: all clean fclean re format lint test
+test-cli: $(NAME)
+	python3 tests/compare_cli.py
+
+test-symbols: $(NAME)
+	python3 tests/compare_symbols.py
+
+.PHONY: all clean fclean re format lint test test-cli test-symbols
 
 -include $(OBJ:.o=.d)
