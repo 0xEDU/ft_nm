@@ -28,6 +28,9 @@
 # C Guidelines
 
 - Use C23 and prefer standard library facilities.
+- Use typedef exclusively for structures.
+- Always declare structures with a named struct tag and a `t_`-prefixed typedef name.
+- Use the typedef name when referring to a structure.
 - Prefer postfix increment (`index++`) when the expression's value is unused.
 - Prefer explicit ownership and lifetime semantics.
 - Use const wherever appropriate.
