@@ -11,15 +11,23 @@ if [[ $candidate == */* && $candidate != /* ]]; then
 fi
 failed=0
 
+cyan=$'\e[1;36m'
+green=$'\e[1;32m'
+red=$'\e[1;31m'
+yellow=$'\e[1;33m'
+reset=$'\e[0m'
+
 compare() {
     local expected=0 actual=0 mismatch=0 stream
+    local label
     if (( $# )); then
-        printf 'nm %s  ' "$*"
+        label="nm $*"
     elif [[ -e a.out ]]; then
-        printf 'nm (present a.out)  '
+        label='nm (present a.out)'
     else
-        printf 'nm (missing a.out)  '
+        label='nm (missing a.out)'
     fi
+    printf '%s%-48s%s  ' "$cyan" "$label" "$reset"
 
     nm "$@" >nm.stdout 2>nm.stderr || expected=$?
     "$candidate" "$@" >ft_nm.stdout 2>ft_nm.stderr || actual=$?
@@ -29,7 +37,8 @@ compare() {
         nm.stdout ft_nm.stdout
 
     for stream in stdout stderr; do
-        diff -u --color=always "nm.$stream" "ft_nm.$stream" || mismatch=1
+        diff -u --color=always --label "nm.$stream" --label "ft_nm.$stream" \
+            "nm.$stream" "ft_nm.$stream" || mismatch=1
     done
     if [[ $actual != "$expected" ]]; then
         echo "Exit status: nm=$expected ft_nm=$actual" >&2
@@ -37,10 +46,10 @@ compare() {
     fi
 
     if (( mismatch )); then
-        printf '\e[1;31mFAIL\e[0m\n'
+        printf '\n%sFAIL%s\n' "$red" "$reset"
         failed=1
     else
-        printf '\e[1;32mPASS\e[0m\n'
+        printf '%sPASS%s\n' "$green" "$reset"
     fi
 }
 
@@ -58,7 +67,7 @@ compare .
 cp a.out unreadable
 chmod 000 unreadable
 if [[ -r unreadable ]]; then
-    echo "SKIP unreadable (still readable)"
+    printf '%s%-48s%s  %sSKIP%s (still readable)\n' "$cyan" 'nm unreadable' "$reset" "$yellow" "$reset"
 else
     compare unreadable
 fi
