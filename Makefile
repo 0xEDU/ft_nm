@@ -37,10 +37,10 @@ lint:
 test: test-cli test-symbols
 
 test-cli: $(NAME)
-	./tests/compare_cli.sh
+	python3 tests/compare_cli.py
 
 test-symbols: $(NAME)
-	./tests/compare_symbols.sh
+	python3 tests/compare_symbols.py
 
 .PHONY: all clean fclean re format lint test test-cli test-symbols
 
