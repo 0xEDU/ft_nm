@@ -19,38 +19,37 @@ void release_input(t_input *input)
 
 static int read_input(FILE *file, t_input *input)
 {
-	unsigned char chunk[4096];
-	size_t capacity = 0;
-
 	for (;;)
 	{
 		errno = 0;
-		const size_t count = fread(chunk, 1, sizeof chunk, file);
+		const int first = fgetc(file);
+		if (first == EOF)
+		{
+			const int error = errno;
+			if (ferror(file))
+				return error ? error : EIO;
+			return 0;
+		}
+		if (input->size == SIZE_MAX)
+			return EOVERFLOW;
+		size_t capacity = 4096;
+		if (input->size)
+			capacity = input->size > SIZE_MAX / 2 ? SIZE_MAX : input->size * 2;
+		unsigned char *data = realloc(input->data, capacity);
+		if (!data)
+			return ENOMEM;
+		input->data = data;
+		data[input->size++] = (unsigned char)first;
+
+		const size_t available = capacity - input->size;
+		errno = 0;
+		const size_t count = fread(data + input->size, 1, available, file);
 		const int error = errno;
 		if (ferror(file))
 			return error ? error : EIO;
-		if (count == 0)
+		input->size += count;
+		if (count < available)
 			return feof(file) ? 0 : EIO;
-		if (count > SIZE_MAX - input->size)
-			return EOVERFLOW;
-		const size_t required = input->size + count;
-		if (required > capacity)
-		{
-			if (!capacity)
-				capacity = sizeof chunk;
-			else if (capacity > SIZE_MAX / 2)
-				capacity = required;
-			else
-				capacity *= 2;
-			unsigned char *data = realloc(input->data, capacity);
-			if (!data)
-				return ENOMEM;
-			input->data = data;
-		}
-		memcpy(input->data + input->size, chunk, count);
-		input->size = required;
-		if (feof(file))
-			return 0;
 	}
 }
 

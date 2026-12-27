@@ -26,7 +26,7 @@ static void test_load(const char *path, size_t size)
 {
 	unsigned char bytes[8193];
 	for (size_t index = 0; index < size; index++)
-		bytes[index] = (unsigned char)(index ^ (index >> 8));
+		bytes[index] = (unsigned char)(0xff ^ index ^ (index >> 8));
 
 	FILE *file = fopen(path, "wbx");
 	assert(file);
@@ -52,8 +52,10 @@ int main(void)
 	const char *path = "objects/test-input.bin";
 	test_ranges();
 	test_load(path, 0);
+	test_load(path, 1);
 	test_load(path, 4095);
 	test_load(path, 4096);
 	test_load(path, 4097);
+	test_load(path, 8192);
 	test_load(path, 8193);
 }
