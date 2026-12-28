@@ -19,3 +19,8 @@ int print_heading(const char *path)
 	}
 	return 0;
 }
+
+void report_invalid_format(const char *path)
+{
+	fprintf(stderr, "ft_nm: %s: file format not recognized\n", path);
+}

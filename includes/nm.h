@@ -34,6 +34,7 @@ bool valid_range(const t_input *input, size_t offset, size_t count,
                  size_t stride);
 
 void report_error(const char *path, int error);
+void report_invalid_format(const char *path);
 int print_heading(const char *path);
 
 bool decode_elf_header(const t_input *input, t_elf_header *header);
