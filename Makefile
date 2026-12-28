@@ -42,8 +42,9 @@ test-input: $(PATH_OBJ)/test-input
 $(PATH_OBJ)/test-input: tests/input.c $(PATH_OBJ)/input.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-test-elf: $(PATH_OBJ)/test-elf
+test-elf: $(PATH_OBJ)/test-elf $(NAME)
 	./$<
+	python3 tests/compare_elf.py
 
 $(PATH_OBJ)/test-elf: tests/elf.c $(PATH_OBJ)/elf.o $(PATH_OBJ)/input.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
