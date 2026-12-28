@@ -2,7 +2,7 @@ NAME = ft_nm
 PATH_SRC = sources
 PATH_OBJ = objects
 
-SRC = main.c nm.c input.c output.c
+SRC = main.c nm.c input.c output.c elf.c
 OBJ = $(SRC:%.c=$(PATH_OBJ)/%.o)
 
 CPPFLAGS = -Iincludes
@@ -34,12 +34,19 @@ lint:
 	clang-tidy $(addprefix $(PATH_SRC)/,$(SRC)) \
 		--header-filter='^(sources|includes)/' -- $(CPPFLAGS) $(CFLAGS)
 
-test: test-input test-cli test-symbols
+test: test-input test-cli test-elf test-symbols
 
 test-input: $(PATH_OBJ)/test-input
 	./$<
 
 $(PATH_OBJ)/test-input: tests/input.c $(PATH_OBJ)/input.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+test-elf: $(PATH_OBJ)/test-elf $(NAME)
+	./$<
+	python3 tests/compare_elf.py
+
+$(PATH_OBJ)/test-elf: tests/elf.c $(PATH_OBJ)/elf.o $(PATH_OBJ)/input.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 test-cli: $(NAME)
@@ -48,6 +55,6 @@ test-cli: $(NAME)
 test-symbols: $(NAME)
 	python3 tests/compare_symbols.py
 
-.PHONY: all clean fclean re format lint test test-input test-cli test-symbols
+.PHONY: all clean fclean re format lint test test-input test-cli test-elf test-symbols
 
 -include $(OBJ:.o=.d)
