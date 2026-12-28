@@ -26,6 +26,6 @@ bool valid_range(const t_input *input, size_t offset, size_t count,
 void report_error(const char *path, int error);
 int print_heading(const char *path);
 
-int run_cli(int argc, char *argv[]);
+int process_input(const t_input *input, const char *path, bool show_heading);
 
 #endif
