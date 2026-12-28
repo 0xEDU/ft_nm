@@ -2,6 +2,15 @@
 
 #include <stdlib.h>
 
+t_arguments parse_arguments(int argc, char *argv[])
+{
+	static char *const default_paths[] = {"a.out"};
+
+	if (argc <= 1)
+		return (t_arguments){.paths = default_paths, .count = 1};
+	return (t_arguments){.paths = argv + 1, .count = argc - 1};
+}
+
 bool valid_range(const t_input *input, size_t offset, size_t count,
                  size_t stride)
 {
