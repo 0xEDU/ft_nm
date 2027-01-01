@@ -2,7 +2,7 @@ NAME = ft_nm
 PATH_SRC = sources
 PATH_OBJ = objects
 
-SRC = main.c cli.c input.c
+SRC = main.c nm.c input.c output.c
 OBJ = $(SRC:%.c=$(PATH_OBJ)/%.o)
 
 CPPFLAGS = -Iincludes
